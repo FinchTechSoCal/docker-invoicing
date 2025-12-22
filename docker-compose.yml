@@ -23,7 +23,7 @@ services:
     volumes:
       - ${INVOL}/docker/app/public:/var/www/app/public:rw,delegated
       - ${INVOL}/docker/app/storage:/var/www/app/storage:rw,delegated
-      - ${INVOL}/config/nginx/php-override.ini:/usr/local/etc/php/php-override.ini:rw,delegated
+      #- ${INVOL}/config/nginx/php-override.ini:/usr/local/etc/php/php-override.ini:rw,delegated
     depends_on:
       - db
 
