@@ -38,7 +38,7 @@ services:
 
   mysql:
     image: mysql:8
-    container_name: invoiceninja-mysql
+    container_name: invoiceninja-db
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
