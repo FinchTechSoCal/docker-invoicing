@@ -1,8 +1,10 @@
+name: invoiceninja
 services:
-  app:
+  inapp:
     build:
       context: .
     image: invoiceninja/invoiceninja-debian:${TAG:-latest}
+    container_name: invoiceninja-app
     restart: unless-stopped
     env_file:
       - ./.env
@@ -10,8 +12,8 @@ services:
       # - ./php/php.ini:/usr/local/etc/php/conf.d/invoiceninja.ini:ro
       # - ./php/php-fpm.conf:/usr/local/etc/php-fpm.d/invoiceninja.conf:ro
       # - ./supervisor/supervisord.conf:/etc/supervisor/conf.d/supervisord.conf:ro
-      - app_public:/var/www/html/public
-      - app_storage:/var/www/html/storage
+      - ${APPDATA}/invoiceninja/app_public:/var/www/html/public
+      - ${APPDATA}/invoiceninja/app_storage:/var/www/html/storage
     depends_on:
       mysql:
         condition: service_healthy
@@ -22,21 +24,21 @@ services:
 
   nginx:
     image: nginx:alpine
+    container_name: invoiceninja-www
     restart: unless-stopped
-    ports:
-      - "80:80"
     volumes:
       - ./nginx:/etc/nginx/conf.d:ro
-      - app_public:/var/www/html/public:ro
-      - app_storage:/var/www/html/storage:ro
+      - ${APPDATA}/invoiceninja/app_public:/var/www/html/public:ro
+      - ${APPDATA}/invoiceninja/app_storage:/var/www/html/storage:ro
     depends_on:
-      app:
+      inapp:
         condition: service_healthy
     networks:
       - default
 
   mysql:
     image: mysql:8
+    container_name: invoiceninja-mysql
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
@@ -44,7 +46,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
-      - mysql_data:/var/lib/mysql
+      - ${APPDATA}/invoiceninja/db:/var/lib/mysql
     healthcheck:
       test:
         [
@@ -61,39 +63,14 @@ services:
 
   redis:
     image: redis:alpine
+    container_name: invoiceninja-redis
     restart: unless-stopped
     volumes:
-      - redis_data:/data
+      - ${APPDATA}/invoiceninja/redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
     networks:
       - default
-
-volumes:
-  app_public:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /opt/docker/invoiceninja/app_public
-  app_storage:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /opt/docker/invoiceninja/app_storage
-  mysql_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /opt/docker/invoiceninja/db
-  redis_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /opt/docker/invoiceninja/redis
 
 networks:
   default:
