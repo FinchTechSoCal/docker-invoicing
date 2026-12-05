@@ -4,7 +4,7 @@ services:
     build:
       context: .
     image: invoiceninja/invoiceninja-debian:${TAG:-latest}
-    container_name: invoiceninja-app
+    container_name: in-app
     restart: unless-stopped
     env_file:
       - ./.env
@@ -24,7 +24,7 @@ services:
 
   nginx:
     image: nginx:alpine
-    container_name: invoiceninja-www
+    container_name: in-www
     restart: unless-stopped
     volumes:
       - ./nginx:/etc/nginx/conf.d:ro
@@ -38,7 +38,7 @@ services:
 
   mysql:
     image: mysql:8
-    container_name: invoiceninja-db
+    container_name: in-db
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
@@ -63,7 +63,7 @@ services:
 
   redis:
     image: redis:alpine
-    container_name: invoiceninja-redis
+    container_name: in-redis
     restart: unless-stopped
     volumes:
       - ${APPDATA}/invoiceninja/redis_data:/data
