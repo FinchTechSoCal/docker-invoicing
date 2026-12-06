@@ -1,44 +1,55 @@
+#
+# https://github.com/invoiceninja/dockerfiles/blob/debian/debian/docker-compose.yml
+#
 name: invoiceninja
+
 services:
-  inapp:
+  invoiceninja-app-debian:
     build:
-      context: .
+#      context: .
+      context: /opt/docker/invoiceninja/debian
     image: invoiceninja/invoiceninja-debian:${TAG:-latest}
-    container_name: in-app
+    container_name: invoiceninja-app-debian
     restart: unless-stopped
     env_file:
-      - ./.env
+      - /opt/docker/invoiceninja/debian/.env
     volumes:
       # - ./php/php.ini:/usr/local/etc/php/conf.d/invoiceninja.ini:ro
       # - ./php/php-fpm.conf:/usr/local/etc/php-fpm.d/invoiceninja.conf:ro
       # - ./supervisor/supervisord.conf:/etc/supervisor/conf.d/supervisord.conf:ro
-      - ${APPDATA}/invoiceninja/app_public:/var/www/html/public
-      - ${APPDATA}/invoiceninja/app_storage:/var/www/html/storage
+      - /opt/docker/invoiceninja/app_public:/var/www/html/public
+      - /opt/docker/invoiceninja/app_storage:/var/www/html/storage
     depends_on:
-      mysql:
+      invoiceninja-db:
         condition: service_healthy
-      redis:
+      invoiceninja-redis:
         condition: service_healthy
     networks:
       - default
 
-  nginx:
+  invoiceninja-nginx:
     image: nginx:alpine
-    container_name: in-www
+    container_name: invoiceninja-nginx
     restart: unless-stopped
     volumes:
       - ./nginx:/etc/nginx/conf.d:ro
-      - ${APPDATA}/invoiceninja/app_public:/var/www/html/public:ro
-      - ${APPDATA}/invoiceninja/app_storage:/var/www/html/storage:ro
+      - /opt/docker/invoiceninja/app_public:/var/www/html/public:ro
+      - /opt/docker/invoiceninja/app_storage:/var/www/html/storage:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
-      inapp:
+      invoiceninja-app-debian:
         condition: service_healthy
     networks:
       - default
 
-  mysql:
+  invoiceninja-db:
     image: mysql:8
-    container_name: in-db
+    container_name: invoiceninja-db
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
@@ -46,7 +57,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
-      - ${APPDATA}/invoiceninja/db:/var/lib/mysql
+      - /opt/docker/invoiceninja/mysql_data:/var/lib/mysql
     healthcheck:
       test:
         [
@@ -61,12 +72,12 @@ services:
     networks:
       - default
 
-  redis:
+  invoiceninja-redis:
     image: redis:alpine
-    container_name: in-redis
     restart: unless-stopped
+    container_name: invoiceninja-redis
     volumes:
-      - ${APPDATA}/invoiceninja/redis_data:/data
+      - /opt/docker/invoiceninja/redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
     networks:
@@ -74,5 +85,6 @@ services:
 
 networks:
   default:
-    name: ${CONNET}
+    name: dbr0
     external: true
+

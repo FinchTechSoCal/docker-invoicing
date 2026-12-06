@@ -1,16 +1,28 @@
 # docker-invoicing
-Invoice Ninja v5 in docker
+Invoice Ninja in docker
 
 ## Application Setup
-To not break whatever crazy stuff the designers did, we're going to use the original paths (mostly). We plan on deploying via portainer, we'll use stack.env as our environment file.
-
-Our env file contains the environment we want (prod, test, demo, etc). This is expected as APPENVIRO and we use it in the folder path.
-
-We also need to modify $INVOL/config/nginx/in-vhost.conf to make it match our container name 'invoiceninja-app' rather than just 'app'
-
+We need to modify $INVOL/config/nginx/in-vhost.conf to make it match our container name 'invoiceninja-app' rather than just 'app'
 AND setup backups (see backup-script.sh).
 
 
+**Lets try to make this easy**
+```bash
+STACKSDATA=/opt/stacks
+sudo rm -fr $STACKSDATA/invoiceninja
+sudo rm -fr $STACKSDATA/invoiceninja-original
+mkdir -p $STACKSDATA/invoiceninja
+mkdir -p $STACKSDATA/invoiceninja-original
+git clone https://github.com/invoiceninja/dockerfiles.git -b debian $STACKSDATA/invoiceninja-original
+git clone https://github.com/FinchTechSoCal/docker-invoicing.git $STACKSDATA/invoiceninja
+sed -i "s/fastcgi_pass app:9000;/fastcgi_pass invoiceninja-app:9000;/" $STACKSDATA/invoiceninja-original/debian/nginx/laravel.conf
+```
+
+
+
+
+
+## OLD Notes
 Let's make this easy
 ```bash
 INVOL=/home/finchtech/appdata/invoice-ninja
