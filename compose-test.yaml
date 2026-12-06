@@ -35,6 +35,12 @@ services:
       - ./nginx:/etc/nginx/conf.d:ro
       - /opt/docker/invoiceninja/app_public:/var/www/html/public:ro
       - /opt/docker/invoiceninja/app_storage:/var/www/html/storage:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       invoiceninja-app-debian:
         condition: service_healthy
