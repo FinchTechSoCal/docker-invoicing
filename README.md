@@ -15,7 +15,7 @@ mkdir -p $APPDATA/invoiceninja
 mkdir -p $APPDATA/invoiceninja-git
 git clone https://github.com/FinchTechSoCal/docker-invoicing.git $APPDATA/invoiceninja
 git clone https://github.com/invoiceninja/dockerfiles.git -b debian $APPDATA/invoiceninja-git
-mv -r $APPDATA/invoiceninja-git/debian $APPDATA/invoiceninja/debian
+mv $APPDATA/invoiceninja-git/debian $APPDATA/invoiceninja/debian
 sudo rm -fr $APPDATA/invoiceninja-git
 sed -i "s/fastcgi_pass app:9000;/fastcgi_pass invoiceninja-app:9000;/" $APPDATA/invoiceninja/debian/nginx/laravel.conf
 ```
