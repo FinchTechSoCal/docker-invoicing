@@ -8,14 +8,16 @@ AND setup backups (see backup-script.sh).
 
 **Lets try to make this easy**
 ```bash
-STACKSDATA=/opt/stacks
-sudo rm -fr $STACKSDATA/invoiceninja
-sudo rm -fr $STACKSDATA/invoiceninja-original
-mkdir -p $STACKSDATA/invoiceninja
-mkdir -p $STACKSDATA/invoiceninja-original
-git clone https://github.com/invoiceninja/dockerfiles.git -b debian $STACKSDATA/invoiceninja-original
-git clone https://github.com/FinchTechSoCal/docker-invoicing.git $STACKSDATA/invoiceninja
-sed -i "s/fastcgi_pass app:9000;/fastcgi_pass invoiceninja-app:9000;/" $STACKSDATA/invoiceninja-original/debian/nginx/laravel.conf
+APPDATA=/opt/docker
+sudo rm -fr $APPDATA/invoiceninja
+sudo rm -fr $APPDATA/invoiceninja-git
+mkdir -p $APPDATA/invoiceninja
+mkdir -p $APPDATA/invoiceninja-git
+git clone https://github.com/FinchTechSoCal/docker-invoicing.git $APPDATA/invoiceninja
+git clone https://github.com/invoiceninja/dockerfiles.git -b debian $APPDATA/invoiceninja-git
+mv -r $APPDATA/invoiceninja-git/debian $APPDATA/invoiceninja/debian
+sudo rm -fr $APPDATA/invoiceninja-git
+sed -i "s/fastcgi_pass app:9000;/fastcgi_pass invoiceninja-app:9000;/" $APPDATA/invoiceninja/debian/nginx/laravel.conf
 ```
 
 

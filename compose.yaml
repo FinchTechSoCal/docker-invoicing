@@ -7,18 +7,18 @@ services:
   invoiceninja-app-debian:
     build:
 #      context: .
-      context: /opt/docker/invoiceninja/debian
+      context: ${APPDATA}/invoiceninja/debian
     image: invoiceninja/invoiceninja-debian:${TAG:-latest}
     container_name: invoiceninja-app-debian
     restart: unless-stopped
     env_file:
-      - /opt/docker/invoiceninja/debian/.env
+      - ${APPDATA}/invoiceninja/.env
     volumes:
       # - ./php/php.ini:/usr/local/etc/php/conf.d/invoiceninja.ini:ro
       # - ./php/php-fpm.conf:/usr/local/etc/php-fpm.d/invoiceninja.conf:ro
       # - ./supervisor/supervisord.conf:/etc/supervisor/conf.d/supervisord.conf:ro
-      - /opt/docker/invoiceninja/app_public:/var/www/html/public
-      - /opt/docker/invoiceninja/app_storage:/var/www/html/storage
+      - ${APPDATA}/invoiceninja/app_public:/var/www/html/public
+      - ${APPDATA}/invoiceninja/app_storage:/var/www/html/storage
     depends_on:
       invoiceninja-db:
         condition: service_healthy
@@ -32,9 +32,9 @@ services:
     container_name: invoiceninja-nginx
     restart: unless-stopped
     volumes:
-      - ./nginx:/etc/nginx/conf.d:ro
-      - /opt/docker/invoiceninja/app_public:/var/www/html/public:ro
-      - /opt/docker/invoiceninja/app_storage:/var/www/html/storage:ro
+      - ${APPDATA}/invoiceninja/debian/nginx:/etc/nginx/conf.d:ro
+      - ${APPDATA}/invoiceninja/app_public:/var/www/html/public:ro
+      - ${APPDATA}/invoiceninja/app_storage:/var/www/html/storage:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost/ || exit 1"]
       interval: 30s
@@ -57,7 +57,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
-      - /opt/docker/invoiceninja/mysql_data:/var/lib/mysql
+      - ${APPDATA}/invoiceninja/mysql_data:/var/lib/mysql
     healthcheck:
       test:
         [
@@ -77,7 +77,7 @@ services:
     restart: unless-stopped
     container_name: invoiceninja-redis
     volumes:
-      - /opt/docker/invoiceninja/redis_data:/data
+      - ${APPDATA}/invoiceninja/redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
     networks:
@@ -85,6 +85,5 @@ services:
 
 networks:
   default:
-    name: dbr0
+    name: ${CONNET}
     external: true
-
