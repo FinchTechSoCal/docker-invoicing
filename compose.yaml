@@ -48,8 +48,38 @@ services:
       - default
 
   invoiceninja-db:
-    image: mysql:8
+    image: lscr.io/linuxserver/mariadb:latest
     container_name: invoiceninja-db
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      #REMOTE_SQL: http://URL1/your.sql,https://URL2/your.sql #optional
+      #CLI_OPTS: #optional
+    volumes:
+      - ${APPDATA}/invoiceninja/mariadb:/config
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mariadb-admin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u${MYSQL_USER}",
+          "-p${MYSQL_PASSWORD}",
+        ]
+    networks:
+      - default
+
+  invoiceninja-db-mysql:
+    image: mysql:8
+    container_name: invoiceninja-db-mysql
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
