@@ -20,6 +20,20 @@ sudo rm -fr $APPDATA/invoiceninja-git
 sed -i "s/fastcgi_pass app:9000;/fastcgi_pass invoiceninja-app-debian:9000;/" $APPDATA/invoiceninja/debian/nginx/laravel.conf
 ```
 
+## MariaDB root user permissions
+
+-- Option A: Enable password login for root
+```bash
+ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('your_new_password');
+FLUSH PRIVILEGES;
+```
+or -- Option B (Recommended): Create a dedicated admin user for apps/GUIs
+```bash
+
+CREATE USER 'admin'@'localhost' IDENTIFIED BY 'your_new_password';
+GRANT ALL PRIVILEGES ON *.* TO 'admin'@'localhost' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+```
 
 
 
