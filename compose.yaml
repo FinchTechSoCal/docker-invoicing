@@ -77,30 +77,30 @@ services:
     networks:
       - default
 
-  invoiceninja-db-mysql:
-    image: mysql:8
-    container_name: invoiceninja-db-mysql
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${DB_DATABASE}
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-    volumes:
-      - ${APPDATA}/invoiceninja/mysql_data:/var/lib/mysql
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "mysqladmin",
-          "ping",
-          "-h",
-          "localhost",
-          "-u${MYSQL_USER}",
-          "-p${MYSQL_PASSWORD}",
-        ]
-    networks:
-      - default
+#  invoiceninja-db:
+#    image: mysql:8
+#    container_name: invoiceninja-db
+#    restart: unless-stopped
+#    environment:
+#      MYSQL_DATABASE: ${DB_DATABASE}
+#      MYSQL_USER: ${DB_USERNAME}
+#      MYSQL_PASSWORD: ${DB_PASSWORD}
+#      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+#    volumes:
+#      - ${APPDATA}/invoiceninja/mysql_data:/var/lib/mysql
+#    healthcheck:
+#      test:
+#        [
+#          "CMD",
+#          "mysqladmin",
+#          "ping",
+#          "-h",
+#          "localhost",
+#          "-u${MYSQL_USER}",
+#          "-p${MYSQL_PASSWORD}",
+#        ]
+#    networks:
+#      - default
 
   invoiceninja-redis:
     image: redis:alpine
