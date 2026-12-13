@@ -8,7 +8,7 @@ services:
     build:
 #      context: .
       context: ${APPDATA}/invoiceninja/debian
-    image: invoiceninja/invoiceninja-debian:${TAG:-latest}
+    image: docker.io/invoiceninja/invoiceninja-debian:${TAG:-latest}
     container_name: invoiceninja-app-debian
     restart: unless-stopped
     env_file:
@@ -28,7 +28,7 @@ services:
       - default
 
   invoiceninja-nginx:
-    image: nginx:alpine
+    image: docker.io/library/nginx:alpine
     container_name: invoiceninja-nginx
     restart: unless-stopped
     volumes:
