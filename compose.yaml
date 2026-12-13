@@ -97,7 +97,7 @@ services:
 #      - default
 
   invoiceninja-redis:
-    image: redis:alpine
+    image: docker.io/library/redis:alpine
     restart: unless-stopped
     container_name: invoiceninja-redis
     volumes:
