@@ -35,6 +35,16 @@ GRANT ALL PRIVILEGES ON *.* TO 'admin'@'localhost' WITH GRANT OPTION;
 FLUSH PRIVILEGES;
 ```
 
+**Backup Database**
+```bash
+mariadb-dump -u ninja -p --single-transaction --routines --events --databases invoiceninja > /config/backup_$(date +"%Y-%m-%d_%H%M%S").sql
+```
+
+**Restore Database**
+```bash
+mariadb -u ninja -p invoiceninja < /config/backup.sql
+```
+
 
 
 
